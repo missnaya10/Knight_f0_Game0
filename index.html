@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KNIGHT_F0 _ البث المباشر</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* الثيم الافتراضي عند الدخول: أسود وأحمر */
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #2a0609 0%, #0d0708 65%, #070506 100%);
+    color: #fff1f2;
+    overflow-x: hidden;
+    position: relative;
+    padding: 14px 12px 40px;
+    transition: background 0.45s ease, color 0.45s ease;
+  }
+
+  /* الثيم بعد الضغط على ابدأ: بينك بالكامل */
+  body.pink-mode {
+    background: linear-gradient(160deg, #ffe4f1 0%, #ffc2e2 48%, #ffb3d9 100%);
+    color: #4a0e2e;
+  }
+
+  /* طبقة الفراشات والورد والفيونكات والقطط */
+  .deco-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  body.pink-mode .deco-layer {
+    opacity: 1;
+  }
+
+  .deco-item {
+    position: absolute;
+    opacity: 0.8;
+    filter: drop-shadow(0 3px 6px rgba(219, 39, 119, 0.16));
+    animation: floatDeco var(--dur, 9s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes floatDeco {
+    0%, 100% {
+      transform: translate(0px, 0px) rotate(var(--rot, 0deg)) scale(1);
+    }
+    33% {
+      transform: translate(var(--dx, 12px), var(--dy, -14px)) rotate(calc(var(--rot, 0deg) + 8deg)) scale(1.06);
+    }
+    66% {
+      transform: translate(calc(var(--dx, 12px) * -0.7), calc(var(--dy, -14px) * 0.5)) rotate(calc(var(--rot, 0deg) - 7deg)) scale(0.97);
+    }
+  }
+
+  /* طبقة فراشات الأسماء الباقية وتأثيرات الإيموجي والفراشات النهائية */
+  .name-butterflies-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    overflow: hidden;
+  }
+
+  .name-fly {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid #ec4899;
+    color: #831843;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(219, 39, 119, 0.25);
+    animation: flyAcross var(--fdur, 4.5s) ease-in-out forwards;
+  }
+
+  .name-fly.naya-fly {
+    background: linear-gradient(135deg, #fff0f7, #fbcfe8);
+    border-color: #db2777;
+    color: #9d174d;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 24px rgba(219, 39, 119, 0.35);
+  }
+
+  .laugh-name-fly {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, #fef9c3, #fde047);
+    border: 2px solid #eab308;
+    color: #713f12;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(202, 138, 4, 0.28);
+    animation: flyAcross var(--fdur, 3.8s) ease-in-out forwards;
+  }
+
+  .finale-butterfly {
+    position: absolute;
+    font-size: 1.85rem;
+    filter: drop-shadow(0 5px 12px rgba(219, 39, 119, 0.28));
+    animation: flyAcross var(--fdur, 4.6s) ease-in-out forwards;
+  }
+
+  @keyframes flyAcross {
+    0% {
+      opacity: 0;
+      transform: translate(0, 20px) scale(0.75) rotate(-6deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--tx, 60px), var(--ty, -190px)) scale(1.08) rotate(8deg);
+    }
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* شاشة البداية السوداء والحمراء */
+  .intro-screen {
+    min-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+    padding: 20px 14px;
+  }
+
+  .intro-screen.hidden {
+    display: none;
+  }
+
+  .intro-card {
+    width: 100%;
+    background: rgba(20, 6, 9, 0.88);
+    border: 2px solid #ef4444;
+    border-radius: 26px;
+    padding: 28px 18px;
+    box-shadow: 0 0 36px rgba(239, 68, 68, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #ff2e4c;
+    letter-spacing: 0.4px;
+    text-shadow: 0 0 18px rgba(255, 46, 76, 0.45);
+  }
+
+  .sorry-dark {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1.5px dashed #f87171;
+    color: #fecaca;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .start-red-btn {
+    margin-top: 6px;
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #ffffff;
+    border: 2px solid #f87171;
+    border-radius: 16px;
+    padding: 13px 32px;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.42);
+    transition: transform 0.15s ease;
+  }
+
+  .start-red-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* واجهة الفعالية بعد البدء (بينك) */
+  .main-game {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .main-game.active {
+    display: flex;
+  }
+
+  .top-banner {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px);
+    border: 2px solid #f472b6;
+    border-radius: 22px;
+    padding: 13px 16px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.16);
+  }
+
+  .top-banner h1 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #9d174d;
+  }
+
+  .sorry-pink {
+    margin-top: 6px;
+    display: inline-block;
+    background: #fff0f7;
+    border: 1.5px dashed #ec4899;
+    color: #be185d;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: 2px solid #f472b6;
+    border-radius: 24px;
+    padding: 18px 16px;
+    box-shadow: 0 10px 28px rgba(219, 39, 119, 0.16);
+  }
+
+  .intro-stage-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+  }
+
+  .intro-stage-tag {
+    background: #fce7f3;
+    border: 1px solid #f472b6;
+    color: #9d174d;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 900;
+  }
+
+  .intro-stage-desc {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #500724;
+    line-height: 1.65;
+    max-width: 520px;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    background: #fce7f3;
+    border: 1px solid #f472b6;
+    color: #9d174d;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+  }
+
+  .lock-status {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fda4af;
+  }
+
+  .lock-status.unlocked {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #6ee7b7;
+  }
+
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #500724;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .names-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 520px) {
+    .names-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .name-chip {
+    background: #fff5fa;
+    border: 1.5px solid #f9a8d4;
+    color: #831843;
+    border-radius: 13px;
+    padding: 9px 8px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+    text-align: center;
+  }
+
+  .name-chip:hover:not(:disabled) {
+    background: #fce7f3;
+    border-color: #ec4899;
+  }
+
+  .name-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    color: #6b7280;
+  }
+
+  .name-chip.selected {
+    background: linear-gradient(135deg, #ec4899, #db2777);
+    color: #fff;
+    border-color: #9d174d;
+  }
+
+  .name-chip.wrong-pick {
+    background: #ffe4e6;
+    border-color: #f43f5e;
+    color: #9f1239;
+  }
+
+  .feedback-box {
+    min-height: 44px;
+    border-radius: 15px;
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .feedback-box.show {
+    display: block;
+  }
+
+  .feedback-box.wrong {
+    background: #ffe4e6;
+    border: 1.5px solid #fb7185;
+    color: #9f1239;
+  }
+
+  .feedback-box.special-girls {
+    background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+    border: 2px solid #ec4899;
+    color: #831843;
+    font-size: 1.2rem;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.24);
+  }
+
+  .feedback-box.special-boys {
+    background: linear-gradient(135deg, #fef9c3, #fde047);
+    border: 2px solid #eab308;
+    color: #713f12;
+    font-size: 1.2rem;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(234, 179, 8, 0.24);
+  }
+
+  .feedback-box.normal-ans {
+    background: #fdf2f8;
+    border: 1.5px solid #f472b6;
+    color: #831843;
+  }
+
+  .manual-ans-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ans-input {
+    flex: 1;
+    min-width: 180px;
+    background: #fff;
+    border: 1.5px solid #f472b6;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #500724;
+    outline: none;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.18s;
+  }
+
+  .btn-pink {
+    background: linear-gradient(135deg, #ec4899, #db2777);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(219, 39, 119, 0.25);
+  }
+
+  .btn-soft {
+    background: #fce7f3;
+    color: #9d174d;
+    border: 1.5px solid #f472b6;
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .scoreboard {
+    background: rgba(255, 255, 255, 0.82);
+    border: 2px solid #f9a8d4;
+    border-radius: 22px;
+    padding: 14px 16px;
+  }
+
+  .scoreboard h3 {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: #9d174d;
+    margin-bottom: 8px;
+  }
+
+  .score-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .score-pill {
+    background: #fff0f7;
+    border: 1px solid #f472b6;
+    color: #831843;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<!-- زينة الثيم البنوتي: فراشات، ورد بينك، فيونكات، قطط -->
+<div class="deco-layer" id="decoLayer"></div>
+
+<!-- طبقة فراشات الأسماء الباقية وتأثيرات الإيموجي والفراشات النهائية -->
+<div class="name-butterflies-layer" id="nameButterfliesLayer"></div>
+
+<div class="app">
+  <!-- شاشة البداية بالثيم الأسود والأحمر -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-card">
+      <div class="brand-title">KNIGHT_F0 _ البث المباشر</div>
+      <div class="sorry-dark">اذا نسيت حدا اعذروني 🫣</div>
+      <button type="button" class="start-red-btn" onclick="startGame()">ابدأ الفعالية</button>
+    </div>
+  </div>
+
+  <!-- واجهة اللعب بالثيم البينك -->
+  <div class="main-game" id="mainGame">
+    <div class="top-banner">
+      <h1>KNIGHT_F0 _ البث المباشر</h1>
+      <div class="sorry-pink">اذا نسيت حدا اعذروني 🫣</div>
+    </div>
+
+    <div class="card" id="gameCard"></div>
+
+    <div class="scoreboard">
+      <h3>🏆 نقاط المشاركين</h3>
+      <div class="score-list" id="scoreList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NAMES = [
+  "اياد",
+  "حمده الاماراتيه",
+  "حمده العمانيه",
+  "اميره",
+  "سارة اكس كيل",
+  "نوره",
+  "اروى",
+  "نسمه",
+  "ندى",
+  "موف",
+  "زد اكس",
+  "ابو سعود",
+  "ورد",
+  "مريم",
+  "رافي",
+  "ريو",
+  "فارس",
+  "نايا",
+  "شخص اخر"
+];
+
+const WRONG_NAMES = new Set(["فارس", "اياد", "زد اكس", "ابو سعود", "شخص اخر"]);
+const ALL_BOYS_LIST = ["اياد", "زد اكس", "ابو سعود", "فارس"];
+const ALL_BOYS_TRIGGER = new Set(ALL_BOYS_LIST);
+
+const STAGES = [
+  {
+    brief: "في هذه الفقرة نطرح أسئلة مواقف وخفة دم على الشات، ويتم اختيار الاسم الأنسب أو التسجيل حسب تفاعل المتابعين.",
+    questions: [
+      {
+        q: "مين افضل اشخاص بالبث؟",
+        useNames: true,
+        specialBestStream: true,
+        answer: "كل البنات"
+      },
+      {
+        q: "مين اكثر اشخاص ما ينبلعون",
+        useNames: true,
+        specialNotSwallowed: true,
+        answer: "كل الشباب 😂"
+      },
+      {
+        q: "مين أكثر واحد يختفي فجأة وهو كان شغال يسولف بالشات؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: موف أو زد اكس)"
+      },
+      {
+        q: "مين أكثر وحدة تكتب رد يقلب جو الشات كله بثانية؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: سارة اكس كيل أو نوره)"
+      },
+      {
+        q: "مين أكثر واحد يطالب بنقاط وهو أصلاً ما جاوب صح؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: اياد أو فارس)"
+      },
+      {
+        q: "مين أكثر وحدة دايماً رايقة وتعليقاتها مرتبة؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: حمده الاماراتيه أو حمده العمانيه)"
+      },
+      {
+        q: "مين أكثر واحد يطلع فجأة بعد هدوء طويل ويقول أنا هنا؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: رافي أو ريو)"
+      },
+      {
+        q: "مين أكثر وحدة حضورها يبان أول ما يبدأ الحماس؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: اميره أو اروى)"
+      },
+      {
+        q: "مين أكثر واحد يضبط جو الشات بكلمة أو نكتة سريعة؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: ابو سعود)"
+      },
+      {
+        q: "مين أكثر وحدة أول ما تشوف فعالية تدخل بقوة؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: نسمه أو ندى)"
+      },
+      {
+        q: "مين أكثر واحد دايماً جاهز لأي تحدي أو مقلب خفيف؟",
+        useNames: true,
+        answer: "حسب تصويت الشات (مثال: مريم أو ورد — أو شخص آخر)"
+      }
+    ]
+  },
+  {
+    brief: "في هذه الفقرة نعطيكم تلميحاً أو وصفاً، والمطلوب تخمين الكلمة الصحيحة من الشات وتسجيل إجابة الفقرة.",
+    questions: [
+      {
+        q: "تلميح: شيء نستخدمه كل يوم وما نقدر نستغني عنه في الجوال، ودايماً ننتبه لنسبته قبل نطلع من البيت.",
+        useNames: false,
+        answer: "البطارية"
+      },
+      {
+        q: "تلميح: شيء يخلي الفكرة أو اللحظة الجميلة تبقى محفوظة في البال وما تنسى.",
+        useNames: false,
+        answer: "ذكرى"
+      },
+      {
+        q: "تلميح: شيء يمشي ولا يوقف، يمر علينا كلنا بنفس السرعة، ومحد يقدر يرجعه لورا.",
+        useNames: false,
+        answer: "الوقت"
+      },
+      {
+        q: "تلميح: كلمة نسمعها كثير في البث واللعب؛ معناها إنك تتحرك وتبادر بدون تردد.",
+        useNames: false,
+        answer: "هجوم / بادر"
+      },
+      {
+        q: "تلميح: مكان يجمع ناس كثير من أماكن مختلفة في نفس اللحظة وكل واحد يكتب رأيه.",
+        useNames: false,
+        answer: "الشات"
+      },
+      {
+        q: "تلميح: كلمة قصيرة تعني المكسب والانتصار في التحدي.",
+        useNames: false,
+        answer: "فوز"
+      }
+    ]
+  },
+  {
+    brief: "فقرة سرعة وبديهة؛ أسئلة واضحة ومباشرة وأول من يكتب الجواب الصحيح في الشات يكسب الجولة.",
+    questions: [
+      { q: "كم عدد أيام شهر فبراير في السنة العادية؟", useNames: false, answer: "28 يوماً" },
+      { q: "ما هو أكبر كوكب في المجموعة الشمسية؟", useNames: false, answer: "المشتري" },
+      { q: "كم يساوي ناتج 12 × 8؟", useNames: false, answer: "96" },
+      { q: "ما هي عاصمة اليابان؟", useNames: false, answer: "طوكيو" },
+      { q: "كم عدد ألوان قوس المطر الأساسية؟", useNames: false, answer: "7 ألوان" },
+      { q: "ما هو أسرع حيوان بري في العالم؟", useNames: false, answer: "الفهد (الشيتا)" },
+      { q: "كم ثانية في الدقيقتين؟", useNames: false, answer: "120 ثانية" },
+      { q: "ما هو المعدن السائل في درجة حرارة الغرفة؟", useNames: false, answer: "الزئبق" }
+    ]
+  },
+  {
+    brief: "فقرة ختامية بأسئلة دينية خفيفة وواضحة؛ نجاوب السؤال الحالي ثم ننتقل للي بعده.",
+    questions: [
+      { q: "ما هي السورة التي تُسمى «قلب القرآن»؟", useNames: false, answer: "سورة يس" },
+      { q: "كم عدد ركعات صلاة الفجر المفروضة؟", useNames: false, answer: "ركعتان" },
+      { q: "من هو أول الخلفاء الراشدين؟", useNames: false, answer: "أبو بكر الصديق رضي الله عنه" },
+      { q: "ما هي الصلاة الوسطى التي ورد ذكرها في القرآن الكريم؟", useNames: false, answer: "صلاة العصر" },
+      { q: "كم عدد سور القرآن الكريم؟", useNames: false, answer: "114 سورة" },
+      {
+        q: "ما هو الشهر الهجري الذي أُنزل فيه القرآن الكريم؟",
+        useNames: false,
+        isLastQuestion: true,
+        answer: "شهر رمضان"
+      }
+    ]
+  }
+];
+
+function buildDecorations() {
+  const layer = document.getElementById("decoLayer");
+  const icons = ["🦋", "🌸", "🎀", "🐱", "🌷", "🩷", "🐈", "🌺"];
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement("div");
+    el.className = "deco-item";
+    el.textContent = icons[i % icons.length];
+    el.style.left = `${(i * 19 + 7) % 94}%`;
+    el.style.top = `${(i * 29 + 5) % 92}%`;
+    el.style.fontSize = `${1.15 + (i % 4) * 0.35}rem`;
+    el.style.setProperty("--dur", `${7 + (i % 5) * 2}s`);
+    el.style.setProperty("--delay", `${-(i % 6) * 1.4}s`);
+    el.style.setProperty("--rot", `${(i % 2 === 0 ? 1 : -1) * (8 + (i % 10))}deg`);
+    el.style.setProperty("--dx", `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 8) * 2)}px`);
+    el.style.setProperty("--dy", `${-10 - (i % 7) * 3}px`);
+    layer.appendChild(el);
+  }
+}
+
+function spawnRemainingButterflies(pickedName) {
+  const layer = document.getElementById("nameButterfliesLayer");
+  const baseList = NAMES.filter((n) => !WRONG_NAMES.has(n));
+  if (!baseList.includes("نايا")) {
+    baseList.push("نايا");
+  }
+  const remaining = baseList.filter((n) => n !== pickedName);
+  if (!remaining.includes("نايا")) {
+    remaining.push("نايا");
+  }
+
+  remaining.forEach((name, idx) => {
+    const isNaya = name === "نايا";
+    const copies = isNaya ? 2 : 1;
+
+    for (let c = 0; c < copies; c++) {
+      const el = document.createElement("div");
+      el.className = isNaya ? "name-fly naya-fly" : "name-fly";
+      el.textContent = isNaya ? `🦋✨ ${name} ✨🦋` : `🦋 ${name}`;
+      el.style.left = isNaya
+        ? `${24 + c * 28}%`
+        : `${8 + ((idx * 17) % 74)}%`;
+      el.style.top = isNaya
+        ? `${42 + c * 10}%`
+        : `${35 + ((idx * 13) % 48)}%`;
+      el.style.setProperty("--tx", `${(idx % 2 === 0 ? 1 : -1) * (35 + (idx % 5) * 18)}px`);
+      el.style.setProperty("--ty", `${-120 - (idx % 6) * 28}px`);
+      el.style.setProperty("--fdur", `${4.1 + (idx % 4) * 0.65}s`);
+      layer.appendChild(el);
+
+      setTimeout(() => {
+        el.remove();
+      }, 5400);
+    }
+  });
+}
+
+function spawnLaughBurst(originEl) {
+  const layer = document.getElementById("nameButterfliesLayer");
+  const rect = originEl ? originEl.getBoundingClientRect() : null;
+  const baseLeft = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.5;
+  const baseTop = rect ? rect.top : window.innerHeight * 0.5;
+
+  ALL_BOYS_LIST.forEach((boyName, idx) => {
+    for (let rep = 0; rep < 2; rep++) {
+      const el = document.createElement("div");
+      el.className = "laugh-name-fly";
+      el.textContent = `${boyName} 😂`;
+      const spreadX = (idx - 1.5) * 65 + (rep === 0 ? -18 : 18);
+      el.style.left = `${Math.min(Math.max(12, baseLeft + spreadX), window.innerWidth - 120)}px`;
+      el.style.top = `${Math.min(Math.max(60, baseTop + rep * 24), window.innerHeight - 90)}px`;
+      el.style.setProperty("--tx", `${(idx % 2 === 0 ? 1 : -1) * (35 + idx * 18)}px`);
+      el.style.setProperty("--ty", `${-130 - (idx + rep) * 24}px`);
+      el.style.setProperty("--fdur", `${3.4 + idx * 0.45}s`);
+      layer.appendChild(el);
+
+      setTimeout(() => {
+        el.remove();
+      }, 4600);
+    }
+  });
+}
+
+function triggerFinalGirlsCelebration() {
+  const layer = document.getElementById("nameButterfliesLayer");
+  const fb = document.getElementById("feedbackBox");
+
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement("div");
+    el.className = "finale-butterfly";
+    el.textContent = i % 2 === 0 ? "🦋" : "🩷";
+    el.style.left = `${4 + ((i * 13) % 90)}%`;
+    el.style.top = `${20 + ((i * 19) % 68)}%`;
+    el.style.setProperty("--tx", `${(i % 2 === 0 ? 1 : -1) * (40 + (i % 6) * 20)}px`);
+    el.style.setProperty("--ty", `${-140 - (i % 6) * 30}px`);
+    el.style.setProperty("--fdur", `${3.8 + (i % 4) * 0.65}s`);
+    layer.appendChild(el);
+
+    setTimeout(() => {
+      el.remove();
+    }, 5400);
+  }
+
+  if (fb) {
+    fb.className = "feedback-box show special-girls";
+    fb.textContent = "مبروك للبناات 💞💞💞";
+  }
+}
+
+let currentStage = 0;
+let showingStageBrief = true;
+let currentQ = 0;
+let answeredCurrent = false;
+const scores = Object.fromEntries(NAMES.map((n) => [n, 0]));
+
+function startGame() {
+  document.getElementById("introScreen").classList.add("hidden");
+  document.body.classList.add("pink-mode");
+  document.getElementById("mainGame").classList.add("active");
+  currentStage = 0;
+  showingStageBrief = true;
+  currentQ = 0;
+  answeredCurrent = false;
+  renderView();
+  renderScores();
+}
+
+function enterStageQuestions() {
+  showingStageBrief = false;
+  currentQ = 0;
+  answeredCurrent = false;
+  renderView();
+}
+
+function renderView() {
+  const card = document.getElementById("gameCard");
+  const stageObj = STAGES[currentStage];
+
+  if (showingStageBrief) {
+    card.innerHTML = `
+      <div class="intro-stage-box">
+        <span class="intro-stage-tag">شرح قبل البدء</span>
+        <p class="intro-stage-desc">${stageObj.brief}</p>
+        <button type="button" class="btn btn-pink" onclick="enterStageQuestions()">ابدأ هذه الفقرة</button>
+      </div>
+    `;
+    return;
+  }
+
+  const qObj = stageObj.questions[currentQ];
+  card.innerHTML = `
+    <div class="q-meta">
+      <span class="badge">سؤال ${currentQ + 1} من ${stageObj.questions.length}</span>
+      <span class="lock-status" id="lockStatus">🔒 جاوب السؤال أولاً للفتح</span>
+    </div>
+
+    <div class="q-text" id="qText">${qObj.q}</div>
+
+    <div id="namesContainer" class="names-grid" style="display:${qObj.useNames ? "grid" : "none"};"></div>
+
+    <div id="manualRow" class="manual-ans-row" style="display:${qObj.useNames ? "none" : "flex"};">
+      <input type="text" id="winnerInput" class="ans-input" placeholder="اكتب إجابة أو اسم الفائز من الشات...">
+      <button type="button" class="btn btn-soft" onclick="submitManualAnswer()">تأكيد الإجابة</button>
+    </div>
+
+    <div id="feedbackBox" class="feedback-box"></div>
+
+    <div class="actions-row">
+      <button type="button" class="btn btn-soft" id="revealBtn" onclick="revealAnswer()">إظهار الجواب</button>
+      <button type="button" class="btn btn-pink" id="nextBtn" onclick="goNext()" disabled>السؤال اللي بعده ⬅️</button>
+    </div>
+  `;
+
+  if (qObj.useNames) {
+    const namesBox = document.getElementById("namesContainer");
+    NAMES.forEach((person) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "name-chip";
+      chip.textContent = person;
+      if (qObj.specialNotSwallowed && person === "شخص اخر") {
+        chip.disabled = true;
+      }
+      chip.onclick = () => handleNamePick(person, chip, qObj);
+      namesBox.appendChild(chip);
+    });
+  }
+
+  setLockUI(false);
+}
+
+function setLockUI(isUnlocked) {
+  answeredCurrent = isUnlocked;
+  const st = document.getElementById("lockStatus");
+  const nextBtn = document.getElementById("nextBtn");
+  if (!st || !nextBtn) return;
+  if (isUnlocked) {
+    st.textContent = "✅ تم الجواب — يمكنك الانتقال للتالي";
+    st.classList.add("unlocked");
+    nextBtn.disabled = false;
+  } else {
+    st.textContent = "🔒 ممنوع الرجوع أو التقدم قبل الجواب";
+    st.classList.remove("unlocked");
+    nextBtn.disabled = true;
+  }
+}
+
+function handleNamePick(person, chipEl, qObj) {
+  const fb = document.getElementById("feedbackBox");
+
+  if (qObj.specialNotSwallowed) {
+    if (person === "شخص اخر") return;
+
+    if (ALL_BOYS_TRIGGER.has(person)) {
+      document.querySelectorAll(".name-chip").forEach((c) => c.classList.remove("selected"));
+      chipEl.classList.add("selected");
+      spawnLaughBurst(chipEl);
+      fb.className = "feedback-box show special-boys";
+      fb.textContent = "كل الشباب 😂";
+      scores[person] = (scores[person] || 0) + 1;
+      renderScores();
+      setLockUI(true);
+      return;
+    }
+
+    chipEl.classList.add("wrong-pick");
+    fb.className = "feedback-box show wrong";
+    fb.textContent = "غلط";
+    setLockUI(false);
+    return;
+  }
+
+  if (qObj.specialBestStream && WRONG_NAMES.has(person)) {
+    chipEl.classList.add("wrong-pick");
+    fb.className = "feedback-box show wrong";
+    fb.textContent = "خطا";
+    setLockUI(false);
+    return;
+  }
+
+  document.querySelectorAll(".name-chip").forEach((c) => c.classList.remove("selected"));
+  chipEl.classList.add("selected");
+
+  if (qObj.specialBestStream) {
+    spawnRemainingButterflies(person);
+    fb.className = "feedback-box show special-girls";
+    fb.textContent = "كل البنات 💞";
+  } else {
+    fb.className = "feedback-box show normal-ans";
+    fb.textContent = `تم تسجيل الاختيار: ${person} — المرجع: ${qObj.answer}`;
+  }
+
+  scores[person] = (scores[person] || 0) + 1;
+  renderScores();
+  setLockUI(true);
+}
+
+function submitManualAnswer() {
+  const val = document.getElementById("winnerInput").value.trim();
+  const stageObj = STAGES[currentStage];
+  const qObj = stageObj.questions[currentQ];
+  const fb = document.getElementById("feedbackBox");
+
+  if (qObj.isLastQuestion) {
+    triggerFinalGirlsCelebration();
+  } else {
+    fb.className = "feedback-box show normal-ans";
+    fb.textContent = val
+      ? `تم تسجيل إجابة/مشارك الشات (${val}) — الإجابة النموذجية: ${qObj.answer}`
+      : `تم اعتماد الجواب — الإجابة النموذجية: ${qObj.answer}`;
+  }
+
+  if (val && scores.hasOwnProperty(val)) {
+    scores[val] += 1;
+    renderScores();
+  }
+  setLockUI(true);
+}
+
+function revealAnswer() {
+  const stageObj = STAGES[currentStage];
+  const qObj = stageObj.questions[currentQ];
+  const fb = document.getElementById("feedbackBox");
+
+  if (qObj.isLastQuestion) {
+    triggerFinalGirlsCelebration();
+  } else if (qObj.specialBestStream) {
+    spawnRemainingButterflies("");
+    fb.className = "feedback-box show special-girls";
+    fb.textContent = "كل البنات 💞";
+  } else if (qObj.specialNotSwallowed) {
+    spawnLaughBurst(null);
+    fb.className = "feedback-box show special-boys";
+    fb.textContent = "كل الشباب 😂";
+  } else {
+    fb.className = "feedback-box show normal-ans";
+    fb.textContent = `الجواب: ${qObj.answer}`;
+  }
+  setLockUI(true);
+}
+
+function goNext() {
+  if (!answeredCurrent) return;
+  const stageObj = STAGES[currentStage];
+
+  if (currentQ < stageObj.questions.length - 1) {
+    currentQ += 1;
+    answeredCurrent = false;
+    renderView();
+  } else if (currentStage < STAGES.length - 1) {
+    currentStage += 1;
+    showingStageBrief = true;
+    currentQ = 0;
+    answeredCurrent = false;
+    renderView();
+  } else {
+    triggerFinalGirlsCelebration();
+    document.getElementById("nextBtn").disabled = true;
+  }
+}
+
+function renderScores() {
+  const box = document.getElementById("scoreList");
+  const activeEntries = Object.entries(scores).filter(([, pts]) => pts > 0);
+  if (activeEntries.length === 0) {
+    box.innerHTML = `<span class="score-pill">ابدأ التفاعل من الأسئلة لتظهر النقاط هنا ✨</span>`;
+    return;
+  }
+  activeEntries.sort((a, b) => b[1] - a[1]);
+  box.innerHTML = activeEntries
+    .map(([name, pts]) => `<span class="score-pill">${name}: ${pts}</span>`)
+    .join("");
+}
+
+buildDecorations();
+</script>
+</body>
+</html>
